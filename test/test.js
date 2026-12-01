@@ -190,6 +190,44 @@ var util = require('util')
         });
       });
 
+      it('matches request origin against a regexp with the global flag on every request', function(done) {
+        var options = { origin: /:\/\/(.+\.)?example.com$/g }
+        var middleware = cors(options)
+        var remaining = 3
+
+        function run() {
+          var req = fakeRequest('GET');
+          var res = fakeResponse();
+          middleware(req, res, function(err) {
+            assert.ifError(err)
+            assert.equal(res.getHeader('Access-Control-Allow-Origin'), req.headers.origin)
+            if (--remaining === 0) return done()
+            run()
+          })
+        }
+
+        run()
+      });
+
+      it('matches request origin against a regexp with the sticky flag on every request', function(done) {
+        var options = { origin: new RegExp('http://example\\.com', 'y') }
+        var middleware = cors(options)
+        var remaining = 3
+
+        function run() {
+          var req = fakeRequest('GET');
+          var res = fakeResponse();
+          middleware(req, res, function(err) {
+            assert.ifError(err)
+            assert.equal(res.getHeader('Access-Control-Allow-Origin'), req.headers.origin)
+            if (--remaining === 0) return done()
+            run()
+          })
+        }
+
+        run()
+      });
+
       it('matches request origin against array of origin checks', function(done) {
         var req = fakeRequest('GET');
         var res = fakeResponse();
