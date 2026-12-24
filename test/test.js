@@ -616,6 +616,50 @@ var util = require('util')
         })
       });
 
+      it('floors a fractional maxAge to whole seconds', function (done) {
+        var req = new FakeRequest('OPTIONS')
+        var res = new FakeResponse()
+
+        res.on('finish', function () {
+          assert.equal(res.getHeader('Access-Control-Max-Age'), '1')
+          done()
+        })
+
+        cors({ maxAge: 1.9 })(req, res, function (err) {
+          done(err || new Error('should not be called'))
+        })
+      });
+
+      it('includes a numeric string maxAge', function (done) {
+        var req = new FakeRequest('OPTIONS')
+        var res = new FakeResponse()
+
+        res.on('finish', function () {
+          assert.equal(res.getHeader('Access-Control-Max-Age'), '600')
+          done()
+        })
+
+        cors({ maxAge: '600' })(req, res, function (err) {
+          done(err || new Error('should not be called'))
+        })
+      });
+
+      ;[NaN, Infinity, -5, true, 'abc', ''].forEach(function (maxAge) {
+        it('does not include an invalid maxAge (' + String(maxAge) + ')', function (done) {
+          var req = new FakeRequest('OPTIONS')
+          var res = new FakeResponse()
+
+          res.on('finish', function () {
+            assert.equal(res.getHeader('Access-Control-Max-Age'), undefined)
+            done()
+          })
+
+          cors({ maxAge: maxAge })(req, res, function (err) {
+            done(err || new Error('should not be called'))
+          })
+        });
+      });
+
       it('does not includes maxAge unless specified', function (done) {
         // arrange
         var req, res, next;
